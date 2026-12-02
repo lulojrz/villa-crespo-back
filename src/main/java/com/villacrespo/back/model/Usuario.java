@@ -43,7 +43,7 @@ public class Usuario {
     private String numeroTelefono;
 
     @Column(nullable = false, length = 50)
-    private String privilegio = "ROLE_PUB";
+    private String privilegio;
 
     @Column(nullable = false, length = 50)
     private String asignacion = "NINGUNA";

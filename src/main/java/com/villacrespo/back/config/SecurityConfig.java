@@ -66,6 +66,9 @@ public class SecurityConfig {
                         // Rutas públicas de autenticación
                         .requestMatchers("/auth/**", "/usuarios/**").permitAll()
 
+                        .requestMatchers("/auth/login").permitAll()
+                        .requestMatchers("/auth/me").authenticated()
+
                         // Rutas exclusivas por rol (ajusta según los roles de tu proyecto)
                         .requestMatchers("/admin/**").hasAnyRole("ANCIANO","SIERVO_MINISTERIAL")
 

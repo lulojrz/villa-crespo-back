@@ -50,4 +50,21 @@ public class AuthService {
                 u.getHabilitacionPublica()
         );
     }
+
+    public AuthResponse getCurrentUser(String username) {
+        Usuario u = usuarioRepo.findByUsuarioIgnoreCase(username)
+                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
+
+        return new AuthResponse(
+                null,
+                u.getId(),
+                u.getUsuario(),
+                u.getNombre(),
+                u.getApellido(),
+                u.getPrivilegio(),
+                u.getAsignacion(),
+                u.getGrupoServicio(),
+                u.getHabilitacionPublica()
+        );
+    }
 }
