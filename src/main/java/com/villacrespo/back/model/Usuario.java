@@ -1,5 +1,6 @@
 package com.villacrespo.back.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
@@ -7,8 +8,14 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
+import java.text.Normalizer;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 
 @Entity
 @Table(name = "usuarios")
@@ -123,5 +130,34 @@ public class Usuario {
             } catch (Exception ignored) {
             }
         }
+    }
+
+    @JsonIgnore
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        List<GrantedAuthority> authorities = new ArrayList<>();
+
+        if (this.privilegio != null && !this.privilegio.isBlank()) {
+            String rol = normalizarTexto(this.privilegio).replaceAll("[\\s-]+", "_");
+            if (rol.equals("ANC") || rol.equals("ROLE_ANC")) {
+                rol = "ROLE_ANCIANO";
+            } else if (!rol.startsWith("ROLE_")) {
+                rol = "ROLE_" + rol;
+            }
+            authorities.add(new SimpleGrantedAuthority(rol));
+        }
+
+        if (this.asignacion != null && !this.asignacion.isBlank()) {
+            String asig = normalizarTexto(this.asignacion).replaceAll("[\\s-]+", "_");
+            if (!asig.equals("NINGUNA") && !asig.equals("NINGUNO")) {
+                authorities.add(new SimpleGrantedAuthority("ASIG_" + asig));
+            }
+        }
+
+        return authorities;
+    }
+
+    private String normalizarTexto(String texto) {
+        return Normalizer.normalize(texto.trim().toUpperCase(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
     }
 }
