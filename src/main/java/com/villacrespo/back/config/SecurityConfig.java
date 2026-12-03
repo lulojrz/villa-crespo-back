@@ -71,7 +71,7 @@ public class SecurityConfig {
 
                         // Gestión de usuarios: lectura autenticada, escritura solo admin/soporte
                         .requestMatchers(HttpMethod.GET, "/usuarios/**").authenticated()
-                        .requestMatchers("/usuarios/**").hasAnyAuthority("ROLE_ANCIANO", "ROLE_ANC", "ROLE_SIERVO_MINISTERIAL", "ASIG_SOPORTE")
+                        .requestMatchers("/usuarios/**","/api/turnos/todos","/api/turnos/puntos").hasAnyAuthority("ROLE_ANCIANO", "ROLE_ANC", "ROLE_SIERVO_MINISTERIAL", "ASIG_SOPORTE")
 
                         // Rutas exclusivas de administración (Ancianos, Siervos Ministeriales y Soporte)
                         .requestMatchers("/admin/**").hasAnyAuthority("ROLE_ANCIANO", "ROLE_ANC", "ROLE_SIERVO_MINISTERIAL", "ASIG_SOPORTE")
