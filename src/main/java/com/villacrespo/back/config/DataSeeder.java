@@ -7,8 +7,6 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-
 @Component
 public class DataSeeder implements CommandLineRunner {
 
@@ -20,7 +18,7 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        // 1. Si no existe ningún usuario, crear el usuario inicial admin (ROLE_ANC)
+        // Si no existe ningún usuario, crear el usuario inicial admin
         if (usuarioRepository.count() == 0) {
             Usuario admin = new Usuario();
             admin.setUsuario("admin");
@@ -30,24 +28,13 @@ public class DataSeeder implements CommandLineRunner {
             admin.setGrupoServicio(1);
             admin.setNumeroTelefono("1100000000");
             admin.setPrivilegio("ANCIANO");
-            admin.setAsignacion("Soporte");
+            admin.setAsignacion("soporte");
             admin.setAptoPredicacionPublica(true);
             admin.setTieneCarrito(true);
             admin.setTieneBanner(true);
             admin.setActivo(true);
             usuarioRepository.save(admin);
-            System.out.println(">>> [DataSeeder] Usuario administrador creado exitosamente: usuario 'admin' / contraseña 'admin123' (ROLE_ANC)");
-        }
-
-        // 2. Garantizar que cuentas con asignación 'soporte' tengan privilegios de ANC
-        List<Usuario> usuarios = usuarioRepository.findAll();
-        for (Usuario u : usuarios) {
-            if (u.getAsignacion() != null && u.getAsignacion().toLowerCase().contains("soporte")) {
-                if (!"ANCIANO".equalsIgnoreCase(u.getPrivilegio())) {
-                    u.setPrivilegio("ANCIANO");
-                    usuarioRepository.save(u);
-                }
-            }
+            System.out.println(">>> [DataSeeder] Usuario administrador creado exitosamente: usuario 'admin' / contraseña 'admin123'");
         }
     }
 }
