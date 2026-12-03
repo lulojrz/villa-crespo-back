@@ -23,7 +23,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity // Permite usar @PreAuthorize("hasRole('ADMIN')") en tus controllers
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthFilter;
@@ -58,19 +58,23 @@ public class SecurityConfig {
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
 
-                // 5. Reglas de autorización por ruta
+                // 5. Reglas de autorización por ruta (el orden importa: de más específico a más general)
                 .authorizeHttpRequests(auth -> auth
                         // Permitir preflight requests de CORS desde el navegador
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                        // Rutas públicas de autenticación
-                        .requestMatchers("/auth/**", "/usuarios/**").permitAll()
-
+                        // Solo el login es público
                         .requestMatchers("/auth/login").permitAll()
+
+                        // /auth/me requiere un JWT válido
                         .requestMatchers("/auth/me").authenticated()
 
-                        // Rutas exclusivas por rol (ajusta según los roles de tu proyecto)
-                        .requestMatchers("/admin/**").hasAnyRole("ANCIANO","SIERVO_MINISTERIAL")
+                        // Gestión de usuarios: lectura autenticada, escritura solo admin/soporte
+                        .requestMatchers(HttpMethod.GET, "/usuarios/**").authenticated()
+                        .requestMatchers("/usuarios/**").hasAnyAuthority("ROLE_ANCIANO", "ROLE_ANC", "ROLE_SIERVO_MINISTERIAL", "ASIG_SOPORTE")
+
+                        // Rutas exclusivas de administración (Ancianos, Siervos Ministeriales y Soporte)
+                        .requestMatchers("/admin/**").hasAnyAuthority("ROLE_ANCIANO", "ROLE_ANC", "ROLE_SIERVO_MINISTERIAL", "ASIG_SOPORTE")
 
                         // Cualquier otra ruta requiere estar autenticado con JWT válido
                         .anyRequest().authenticated()
