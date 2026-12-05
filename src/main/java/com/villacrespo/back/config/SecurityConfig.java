@@ -65,6 +65,7 @@ public class SecurityConfig {
 
                         // Solo el login es público
                         .requestMatchers("/auth/login").permitAll()
+                        .requestMatchers("/ws-turnos/**").permitAll()
 
                         // /auth/me requiere un JWT válido
                         .requestMatchers("/auth/me").authenticated()
