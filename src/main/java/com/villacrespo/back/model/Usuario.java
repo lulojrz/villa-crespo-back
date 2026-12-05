@@ -112,7 +112,7 @@ public class Usuario {
         this.tieneBanner = banner != null ? banner : false;
     }
 
-    // --- CORRECCIÓN DE GRUPO ---
+    // --- CORRECCIÓN DE GRUPO (evita conflicto Jackson entre String "Grupo X" e Integer) ---
 
     @JsonProperty("grupo")
     public Object getGrupo() {
@@ -121,12 +121,16 @@ public class Usuario {
 
     @JsonProperty("grupo")
     public void setGrupo(Object grupo) {
-        if (grupo != null) {
+        if (grupo == null) {
+            this.grupoServicio = null;
+            return;
+        }
+        String strGrupo = grupo.toString().replaceAll("[^0-9]", "").trim();
+        if (strGrupo.isEmpty()) {
+            this.grupoServicio = null;
+        } else {
             try {
-                String strGrupo = grupo.toString().replaceAll("[^0-9]", "").trim();
-                if (!strGrupo.isEmpty()) {
-                    this.grupoServicio = Integer.parseInt(strGrupo);
-                }
+                this.grupoServicio = Integer.parseInt(strGrupo);
             } catch (Exception ignored) {
             }
         }
