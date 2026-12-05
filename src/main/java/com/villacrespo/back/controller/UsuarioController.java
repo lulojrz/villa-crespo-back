@@ -169,4 +169,30 @@ public class UsuarioController {
         }
         return ResponseEntity.notFound().build();
     }
+
+    @PutMapping("mi-inventario")
+    public ResponseEntity<?> actualizarMiInventario(
+            @RequestBody java.util.Map<String, Boolean> datos,
+            Authentication authentication) {
+
+        if (authentication == null || authentication.getName() == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("No autenticado");
+        }
+
+        Optional<Usuario> usuarioOptional = usuarioRepository.findByUsuarioIgnoreCase(authentication.getName());
+        if (usuarioOptional.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuario no encontrado");
+        }
+
+        Usuario usuario = usuarioOptional.get();
+        if (datos.containsKey("carrito") && datos.get("carrito") != null) {
+            usuario.setTieneCarrito(datos.get("carrito"));
+        }
+        if (datos.containsKey("banner") && datos.get("banner") != null) {
+            usuario.setTieneBanner(datos.get("banner"));
+        }
+
+        Usuario guardado = usuarioRepository.save(usuario);
+        return ResponseEntity.ok(guardado);
+    }
 }
