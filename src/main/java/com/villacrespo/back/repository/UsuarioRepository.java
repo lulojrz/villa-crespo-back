@@ -23,11 +23,15 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
                OR LOWER(u.usuario) LIKE LOWER(CONCAT('%', :busqueda, '%')))
           AND (:carrito IS NULL OR u.tieneCarrito = :carrito)
           AND (:banner IS NULL OR u.tieneBanner = :banner)
+          AND (:rol IS NULL OR :rol = '' OR UPPER(u.privilegio) = UPPER(:rol))
+          AND (:grupo IS NULL OR u.grupoServicio = :grupo)
     """)
     Page<Usuario> buscarPaginado(
             @Param("busqueda") String busqueda,
             @Param("carrito") Boolean carrito,
             @Param("banner") Boolean banner,
+            @Param("rol") String rol,
+            @Param("grupo") Integer grupo,
             Pageable pageable
     );
 }

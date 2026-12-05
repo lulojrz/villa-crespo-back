@@ -39,10 +39,12 @@ public class UsuarioController {
             @RequestParam(defaultValue = "15") int size,
             @RequestParam(required = false) String busqueda,
             @RequestParam(required = false) Boolean carrito,
-            @RequestParam(required = false) Boolean banner
+            @RequestParam(required = false) Boolean banner,
+            @RequestParam(required = false) String rol,
+            @RequestParam(required = false) Integer grupo
     ) {
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "apellido", "nombre"));
-        return usuarioRepository.buscarPaginado(busqueda, carrito, banner, pageable);
+        return usuarioRepository.buscarPaginado(busqueda, carrito, banner, rol, grupo, pageable);
     }
 
     @PreAuthorize("hasAnyAuthority('ROLE_ANCIANO', 'ROLE_ANC', 'ROLE_SIERVO_MINISTERIAL', 'ASIG_SOPORTE')")
