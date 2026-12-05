@@ -17,7 +17,6 @@ import java.util.Optional;
 @RestController
 @RequestMapping("usuarios")
 public class UsuarioController {
-
     @Autowired
     private UsuarioRepository usuarioRepository;
 
