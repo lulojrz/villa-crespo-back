@@ -26,17 +26,10 @@ public class Numero {
     @Column(name = "ultima_fecha", nullable = false)
     private LocalDateTime ultimaFecha;
 
-    private Boolean reservado;
 
     @ManyToOne
     @JoinColumn(name = "ultUsuario")
     private Usuario ultUsuario;
 
     private Boolean tocar;
-
-    @ManyToOne
-    @JoinColumn(name = "reservadoA")
-    private Usuario reservadoA;
-
-    private LocalDateTime fechaReserva;
 }

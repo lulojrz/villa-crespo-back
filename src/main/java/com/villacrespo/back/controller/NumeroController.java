@@ -4,76 +4,114 @@ import com.villacrespo.back.model.Numero;
 import com.villacrespo.back.model.Usuario;
 import com.villacrespo.back.repository.NumeroRepository;
 import com.villacrespo.back.repository.UsuarioRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 @RestController
 @RequestMapping("api")
-@CrossOrigin(origins = "*")
 public class NumeroController {
 
-    @Autowired
-    private NumeroRepository numeroRepository;
+    private final NumeroRepository numeroRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    @Autowired
-    private UsuarioRepository usuarioRepository;
+    public NumeroController(NumeroRepository numeroRepository, UsuarioRepository usuarioRepository) {
+        this.numeroRepository = numeroRepository;
+        this.usuarioRepository = usuarioRepository;
+    }
 
+    // Mantenido por compatibilidad con vistas actuales que aún no paginan
     @GetMapping("/numeros")
     public List<Numero> traerNumeros() {
         return numeroRepository.findAll();
     }
 
-    @PutMapping("/editar/{id}")
-    public Numero editarNumero(@RequestBody Numero numero_a_editar, @PathVariable Long id) {
-        return numeroRepository.findById(id).map(numeroExistente -> {
-            numeroExistente.setContesta(numero_a_editar.getContesta());
-            numeroExistente.setReservado(numero_a_editar.getReservado());
-            numeroExistente.setUltimaFecha(numero_a_editar.getUltimaFecha());
-            numeroExistente.setTocar(numero_a_editar.getTocar());
-            numeroExistente.setEdificio(numero_a_editar.getEdificio());
-            numeroExistente.setFechaReserva(numero_a_editar.getFechaReserva());
+    // Endpoint escalable con paginación y filtros en BD
+    @GetMapping("/numeros/paginado")
+    public Page<Numero> traerNumerosPaginados(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String busqueda,
+            @RequestParam(required = false) String territorio,
+            @RequestParam(required = false) Boolean contesta,
+            @RequestParam(required = false) Boolean tocar,
+            @RequestParam(defaultValue = "ultimaFecha") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir
+    ) {
+        // Limitar el tamaño máximo de página para evitar sobrecarga
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Sort sort = sortDir.equalsIgnoreCase("asc")
+                ? Sort.by(sortBy).ascending()
+                : Sort.by(sortBy).descending();
+        Pageable pageable = PageRequest.of(Math.max(page, 0), safeSize, sort);
 
-            // 1. Manejo de ultUsuario
-            if (numero_a_editar.getUltUsuario() != null && numero_a_editar.getUltUsuario().getUsuario() != null) {
-                Optional<Usuario> userCompleto = usuarioRepository.findByUsuario(numero_a_editar.getUltUsuario().getUsuario());
+        return numeroRepository.buscarPaginado(busqueda, territorio, contesta, tocar, pageable);
+    }
+
+    @PutMapping("/editar/{id}")
+    public ResponseEntity<Numero> editarNumero(@RequestBody Numero numeroAEditar, @PathVariable Long id) {
+        return numeroRepository.findById(id).map(numeroExistente -> {
+            numeroExistente.setContesta(numeroAEditar.getContesta());
+            numeroExistente.setDireccion(numeroAEditar.getDireccion());
+            numeroExistente.setTerritorio(numeroAEditar.getTerritorio());
+            numeroExistente.setEdificio(numeroAEditar.getEdificio());
+            numeroExistente.setNumero(numeroAEditar.getNumero());
+            numeroExistente.setTocar(numeroAEditar.getTocar());
+
+            // Evita violar nullable = false en ultima_fecha
+            numeroExistente.setUltimaFecha(
+                    numeroAEditar.getUltimaFecha() != null
+                            ? numeroAEditar.getUltimaFecha()
+                            : LocalDateTime.now()
+            );
+
+            // Manejo de ultUsuario
+            if (numeroAEditar.getUltUsuario() != null && numeroAEditar.getUltUsuario().getUsuario() != null) {
+                Optional<Usuario> userCompleto = usuarioRepository.findByUsuarioIgnoreCase(
+                        numeroAEditar.getUltUsuario().getUsuario()
+                );
                 userCompleto.ifPresent(numeroExistente::setUltUsuario);
             } else {
                 numeroExistente.setUltUsuario(null);
             }
 
-            // 2. Manejo de reservadoA
-            if (numero_a_editar.getReservadoA() != null && numero_a_editar.getReservadoA().getUsuario() != null) {
-                Optional<Usuario> userCompleto = usuarioRepository.findByUsuario(numero_a_editar.getReservadoA().getUsuario());
-                userCompleto.ifPresent(numeroExistente::setReservadoA);
-            } else {
-                numeroExistente.setReservadoA(null);
-            }
-
-            return numeroRepository.save(numeroExistente);
-        }).orElse(null);
+            Numero guardado = numeroRepository.save(numeroExistente);
+            return ResponseEntity.ok(guardado);
+        }).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/borrar/{id}")
     public ResponseEntity<?> borrarNumero(@PathVariable Long id) {
-        Optional<Numero> numero = numeroRepository.findById(id);
-        if (numero.isPresent()) {
+        if (numeroRepository.existsById(id)) {
             numeroRepository.deleteById(id);
             return ResponseEntity.ok("Eliminado exitosamente");
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No se pudo encontrar el número para borrar");
         }
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body("No se pudo encontrar el número para borrar");
     }
 
     @PostMapping("/agregar")
-    public Numero agregarNumero(@RequestBody Numero numero) {
-        if (numero != null) {
-            return numeroRepository.save(numero);
+    public ResponseEntity<Numero> agregarNumero(@RequestBody Numero numero) {
+        if (numero == null) {
+            return ResponseEntity.badRequest().build();
         }
-        return null;
+        if (numero.getUltimaFecha() == null) {
+            numero.setUltimaFecha(LocalDateTime.now());
+        }
+        if (numero.getUltUsuario() != null && numero.getUltUsuario().getUsuario() != null) {
+            usuarioRepository.findByUsuarioIgnoreCase(numero.getUltUsuario().getUsuario())
+                    .ifPresent(numero::setUltUsuario);
+        } else {
+            numero.setUltUsuario(null);
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(numeroRepository.save(numero));
     }
 }
