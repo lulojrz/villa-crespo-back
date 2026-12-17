@@ -28,7 +28,7 @@ public class Numero {
 
 
     @ManyToOne
-    @JoinColumn(name = "ultUsuario")
+    @JoinColumn(name = "ult_usuario")
     private Usuario ultUsuario;
 
     private Boolean tocar;
