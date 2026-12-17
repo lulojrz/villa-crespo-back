@@ -34,7 +34,6 @@ public class NumeroController {
         return numeroRepository.findAll();
     }
 
-    // Endpoint escalable con paginación y filtros en BD
     @GetMapping("/numeros/paginado")
     public Page<Numero> traerNumerosPaginados(
             @RequestParam(defaultValue = "0") int page,
@@ -43,17 +42,19 @@ public class NumeroController {
             @RequestParam(required = false) String territorio,
             @RequestParam(required = false) Boolean contesta,
             @RequestParam(required = false) Boolean tocar,
+            @RequestParam(required = false) String ultUsuario,
             @RequestParam(defaultValue = "ultimaFecha") String sortBy,
             @RequestParam(defaultValue = "desc") String sortDir
     ) {
-        // Limitar el tamaño máximo de página para evitar sobrecarga
         int safeSize = Math.min(Math.max(size, 1), 100);
         Sort sort = sortDir.equalsIgnoreCase("asc")
                 ? Sort.by(sortBy).ascending()
                 : Sort.by(sortBy).descending();
         Pageable pageable = PageRequest.of(Math.max(page, 0), safeSize, sort);
 
-        return numeroRepository.buscarPaginado(busqueda, territorio, contesta, tocar, pageable);
+        return numeroRepository.buscarPaginado(
+                busqueda, territorio, contesta, tocar, ultUsuario, pageable
+        );
     }
 
     @PutMapping("/editar/{id}")

@@ -20,12 +20,14 @@ public interface NumeroRepository extends JpaRepository<Numero, Long> {
           AND (:territorio IS NULL OR :territorio = '' OR LOWER(n.territorio) = LOWER(:territorio))
           AND (:contesta IS NULL OR n.contesta = :contesta)
           AND (:tocar IS NULL OR n.tocar = :tocar)
+          AND (:ultUsuario IS NULL OR :ultUsuario = '' OR LOWER(n.ultUsuario.usuario) = LOWER(:ultUsuario))
     """)
     Page<Numero> buscarPaginado(
             @Param("busqueda") String busqueda,
             @Param("territorio") String territorio,
             @Param("contesta") Boolean contesta,
             @Param("tocar") Boolean tocar,
+            @Param("ultUsuario") String ultUsuario,
             Pageable pageable
     );
 }
