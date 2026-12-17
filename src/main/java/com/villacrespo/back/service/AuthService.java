@@ -26,7 +26,6 @@ public class AuthService {
         this.jwtService = jwtService;
         this.usuarioRepo = usuarioRepo;
     }
-
     public AuthResponse login(LoginRequest request) {
         Authentication auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.usuario(), request.contrasena())
