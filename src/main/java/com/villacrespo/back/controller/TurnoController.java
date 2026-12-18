@@ -23,6 +23,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -292,11 +294,14 @@ public class TurnoController {
 
         String usuarioAutenticado = authentication.getName();
         String objetivo = (usuario != null && !usuario.isBlank()) ? usuario.trim() : usuarioAutenticado;
+        ZoneId zonaAr = ZoneId.of("America/Argentina/Buenos_Aires");
+        LocalDate hoy = LocalDate.now(zonaAr);
+        LocalTime horaActual = LocalTime.now(zonaAr);
 
         List<Turno> proximos = turnoRepository.findProximoTurnoUsuario(
                 objetivo,
-                LocalDate.now(),
-                java.time.LocalTime.now(),
+                hoy,
+                horaActual,
                 org.springframework.data.domain.PageRequest.of(0, 1)
         );
 
