@@ -39,4 +39,22 @@ public interface TurnoRepository extends JpaRepository<Turno, Long> {
     @Transactional
     @Query("DELETE FROM Turno t WHERE t.fecha >= :inicio AND t.fecha <= :fin")
     void deleteByFechaBetween(@Param("inicio") LocalDate inicio, @Param("fin") LocalDate fin);
+
+    @Query("""
+    SELECT t FROM Turno t
+    WHERE (
+        LOWER(t.publicador1.usuario) = LOWER(:usuario) OR
+        LOWER(t.publicador2.usuario) = LOWER(:usuario) OR
+        LOWER(t.publicador3.usuario) = LOWER(:usuario) OR
+        LOWER(t.publicador4.usuario) = LOWER(:usuario)
+    )
+    AND (t.fecha > :hoy OR (t.fecha = :hoy AND t.horaFin >= :horaActual))
+    ORDER BY t.fecha ASC, t.horaInicio ASC
+""")
+    List<Turno> findProximoTurnoUsuario(
+            @Param("usuario") String usuario,
+            @Param("hoy") LocalDate hoy,
+            @Param("horaActual") java.time.LocalTime horaActual,
+            Pageable pageable
+    );
 }

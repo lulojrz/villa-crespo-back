@@ -284,4 +284,28 @@ public class TurnoController {
     private void notificarCambio() {
         messagingTemplate.convertAndSend("/topic/turnos", "Actualizacion");
     }
+
+    @GetMapping("/proximo")
+    public ResponseEntity<Turno> obtenerProximoTurno(
+            @RequestParam(required = false) String usuario,
+            Authentication authentication) {
+
+        String usuarioAutenticado = authentication.getName();
+        String objetivo = (usuario != null && !usuario.isBlank()) ? usuario.trim() : usuarioAutenticado;
+
+        List<Turno> proximos = turnoRepository.findProximoTurnoUsuario(
+                objetivo,
+                LocalDate.now(),
+                java.time.LocalTime.now(),
+                org.springframework.data.domain.PageRequest.of(0, 1)
+        );
+
+        if (proximos.isEmpty()) {
+            return ResponseEntity.noContent().build(); // 204 No Content si no tiene turnos próximos
+        }
+
+        return ResponseEntity.ok(proximos.get(0));
+    }
+
+
 }
