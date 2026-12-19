@@ -313,4 +313,21 @@ public class TurnoController {
     }
 
 
+    @GetMapping("/rango")
+    public ResponseEntity<List<Turno>> obtenerTurnosRango(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
+
+        ZoneId zonaAr = ZoneId.of("America/Argentina/Buenos_Aires");
+        LocalDate hoy = LocalDate.now(zonaAr);
+
+        LocalDate inicio = (desde != null) ? desde : hoy;
+        LocalDate fin = (hasta != null) ? hasta : inicio.withDayOfMonth(inicio.lengthOfMonth());
+
+        return ResponseEntity.ok(
+                turnoRepository.findByFechaBetweenOrderByFechaAscHoraInicioAsc(inicio, fin)
+        );
+    }
+
+
 }
