@@ -6,5 +6,7 @@ public record UsuarioPublicaDTO(
         String usuario,
         String nombre,
         String apellido,
-        String privilegio
+        boolean tieneCarrito,
+        boolean tieneBanner,
+        String numerotelefono
 ) {}
