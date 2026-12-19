@@ -1,5 +1,6 @@
 package com.villacrespo.back.repository;
 
+import com.villacrespo.back.dto.UsuarioPublicaDTO;
 import com.villacrespo.back.model.Usuario;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -8,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -34,4 +36,14 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
             @Param("grupo") Integer grupo,
             Pageable pageable
     );
+
+    @Query("""
+    SELECT new com.villacrespo.back.dto.UsuarioPublicaDTO(
+        u.id, u.usuario, u.nombre, u.apellido, u.privilegio
+    )
+    FROM Usuario u
+    WHERE u.habilitacionPublica = true
+    ORDER BY u.apellido ASC, u.nombre ASC
+""")
+    List<UsuarioPublicaDTO> findHabilitadosPublica();
 }

@@ -1,5 +1,6 @@
 package com.villacrespo.back.controller;
 
+import com.villacrespo.back.dto.UsuarioPublicaDTO;
 import com.villacrespo.back.model.Usuario;
 import com.villacrespo.back.model.cambiarContrasenaDTO;
 import com.villacrespo.back.repository.UsuarioRepository;
@@ -194,5 +195,10 @@ public class UsuarioController {
 
         Usuario guardado = usuarioRepository.save(usuario);
         return ResponseEntity.ok(guardado);
+    }
+
+    @GetMapping("/habilitados-publica")
+    public ResponseEntity<List<UsuarioPublicaDTO>> obtenerHabilitadosPublica() {
+        return ResponseEntity.ok(usuarioRepository.findHabilitadosPublica());
     }
 }
