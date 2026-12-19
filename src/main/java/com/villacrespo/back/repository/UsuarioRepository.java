@@ -39,10 +39,10 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     @Query("""
     SELECT new com.villacrespo.back.dto.UsuarioPublicaDTO(
-        u.id, u.usuario, u.nombre, u.apellido, u.tieneCarrito,u.tieneBanner, u.numeroTelefono
+        u.id, u.usuario, u.nombre, u.apellido, u.tieneCarrito, u.tieneBanner, u.numeroTelefono
     )
     FROM Usuario u
-    WHERE u.habilitacionPublica = true
+    WHERE u.aptoPredicacionPublica = true
     ORDER BY u.apellido ASC, u.nombre ASC
 """)
     List<UsuarioPublicaDTO> findHabilitadosPublica();
