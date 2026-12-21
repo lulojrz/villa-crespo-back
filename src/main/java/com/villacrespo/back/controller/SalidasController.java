@@ -38,6 +38,7 @@ public class SalidasController {
     }
 
 
+
     // 1. Obtener solo las disponibilidades del usuario logueado
     @PreAuthorize("hasAnyRole('ANCIANO', 'SIERVO_MINISTERIAL')")
     @GetMapping("/mis-disponibilidades")
