@@ -1,5 +1,6 @@
 package com.villacrespo.back.controller;
 
+import com.villacrespo.back.dto.ConductoresDTO;
 import com.villacrespo.back.dto.UsuarioPublicaDTO;
 import com.villacrespo.back.model.Usuario;
 import com.villacrespo.back.model.cambiarContrasenaDTO;
@@ -87,6 +88,9 @@ public class UsuarioController {
             }
             if (usuario_a_editar.getContrasena() != null && !usuario_a_editar.getContrasena().trim().isEmpty()) {
                 usuario.setContrasena(passwordEncoder.encode(usuario_a_editar.getContrasena().trim()));
+            }
+            if (usuario_a_editar.getConductor() != null) {
+                usuario.setConductor(usuario_a_editar.getConductor());
             }
 
             Usuario guardado = usuarioRepository.save(usuario);
@@ -201,4 +205,12 @@ public class UsuarioController {
     public ResponseEntity<List<UsuarioPublicaDTO>> obtenerHabilitadosPublica() {
         return ResponseEntity.ok(usuarioRepository.findHabilitadosPublica());
     }
+    @GetMapping("/conductores")
+    public ResponseEntity<List<ConductoresDTO>> traerConductores(){
+        return ResponseEntity.ok(usuarioRepository.findConductores());
+
+    }
+
+
+
 }

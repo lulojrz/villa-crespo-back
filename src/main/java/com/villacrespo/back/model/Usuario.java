@@ -70,6 +70,9 @@ public class Usuario {
     @Column(name = "fecha_creacion", insertable = false, updatable = false)
     private LocalDateTime fechaCreacion;
 
+    @Column(name="conductor",nullable = false)
+    private Boolean conductor;
+
     // --- Métodos de compatibilidad con villa_crespo_front ---
 
     @JsonProperty("telefono")

@@ -1,5 +1,6 @@
 package com.villacrespo.back.repository;
 
+import com.villacrespo.back.dto.ConductoresDTO;
 import com.villacrespo.back.dto.UsuarioPublicaDTO;
 import com.villacrespo.back.model.Usuario;
 import org.springframework.data.domain.Page;
@@ -46,4 +47,19 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     ORDER BY u.apellido ASC, u.nombre ASC
 """)
     List<UsuarioPublicaDTO> findHabilitadosPublica();
+
+
+
+    @Query("""
+            SELECT new com.villacrespo.back.dto.ConductoresDTO(
+            u.id, u.usuario,u.nombre,u.apellido) 
+            FROM Usuario u 
+            WHERE u.conductor=true
+            ORDER BY u.apellido ASC, u.nombre ASC
+            """)
+    List<ConductoresDTO>findConductores();
+
+
+
+
 }
