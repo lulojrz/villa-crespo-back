@@ -1,8 +1,10 @@
 package com.villacrespo.back.controller;
 
 import com.villacrespo.back.model.Disponibilidad;
+import com.villacrespo.back.model.SalidaPredicacion;
 import com.villacrespo.back.model.Usuario;
 import com.villacrespo.back.repository.DisponibilidadRepository;
+import com.villacrespo.back.repository.SalidaPredicacionRepository;
 import com.villacrespo.back.repository.UsuarioRepository;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -20,13 +22,21 @@ public class SalidasController {
 
     private final DisponibilidadRepository disponibilidadRepository;
     private final UsuarioRepository usuarioRepository;
+    private final SalidaPredicacionRepository salidaPredicacionRepository;
 
     public SalidasController(
             DisponibilidadRepository disponibilidadRepository,
-            UsuarioRepository usuarioRepository) {
+            UsuarioRepository usuarioRepository, SalidaPredicacionRepository salidaPredicacionRepository) {
         this.disponibilidadRepository = disponibilidadRepository;
         this.usuarioRepository = usuarioRepository;
+        this.salidaPredicacionRepository = salidaPredicacionRepository;
     }
+
+    @GetMapping("/traer")
+    public List<SalidaPredicacion> traerSalidas(){
+        return salidaPredicacionRepository.findAll();
+    }
+
 
     // 1. Obtener solo las disponibilidades del usuario logueado
     @PreAuthorize("hasAnyRole('ANCIANO', 'SIERVO_MINISTERIAL')")
