@@ -55,13 +55,13 @@ public class TurnoController {
     // ==========================================
     // 1. PUNTOS DE PREDICACIÓN
     // ==========================================
-
+    @PreAuthorize("hasAnyRole('ANCIANO', 'SIERVO_MINISTERIAL',ASIG_SOPORTE)")
     @GetMapping("/puntos")
     public List<PuntoPredicacion> obtenerPuntos() {
         return puntoPredicacionRepository.findAll();
     }
 
-    @PreAuthorize("hasAnyRole('ANCIANO', 'SIERVO_MINISTERIAL')")
+    @PreAuthorize("hasAnyRole('ANCIANO', 'SIERVO_MINISTERIAL',ASIG_SOPORTE)")
     @PostMapping("/puntos")
     public PuntoPredicacion agregarPunto(@RequestBody PuntoPredicacion puntoPredicacion) {
         PuntoPredicacion guardado = puntoPredicacionRepository.save(puntoPredicacion);
