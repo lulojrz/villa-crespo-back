@@ -75,7 +75,7 @@ public class SecurityConfig {
                         .requestMatchers("/usuarios/**","/api/turnos/todos","/api/turnos/puntos").hasAnyAuthority("ROLE_ANCIANO", "ROLE_ANC", "ROLE_SIERVO_MINISTERIAL", "ASIG_SOPORTE")
 
                         // Rutas exclusivas de administración (Ancianos, Siervos Ministeriales y Soporte)
-                        .requestMatchers("/admin/**", "/api/salidas/mis-disponibilidades","/api/salidas/disponibilidades/por-horario","/api/salidas/disponibilidades/todas").hasAnyAuthority("ROLE_ANCIANO", "ROLE_ANC", "ROLE_SIERVO_MINISTERIAL", "ASIG_SOPORTE")
+                        .requestMatchers("/admin/**", "/api/salidas/mis-disponibilidades","/api/salidas/disponibilidades/por-horario","/api/salidas/disponibilidades/todas","/usuarios/editar/${id}","/usuarios/conductores").hasAnyAuthority("ROLE_ANCIANO", "ROLE_ANC", "ROLE_SIERVO_MINISTERIAL", "ASIG_SOPORTE")
 
                         // Cualquier otra ruta requiere estar autenticado con JWT válido
                         .anyRequest().authenticated()
