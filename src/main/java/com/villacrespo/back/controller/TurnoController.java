@@ -55,13 +55,13 @@ public class TurnoController {
     // ==========================================
     // 1. PUNTOS DE PREDICACIÓN
     // ==========================================
-    @PreAuthorize("hasAnyRole('ANCIANO', 'SIERVO_MINISTERIAL',ASIG_SOPORTE)")
+    @PreAuthorize("hasAnyAuthority('ROLE_ANCIANO', 'ROLE_ANC', 'ROLE_SIERVO_MINISTERIAL', 'ASIG_SOPORTE')")
     @GetMapping("/puntos")
     public List<PuntoPredicacion> obtenerPuntos() {
         return puntoPredicacionRepository.findAll();
     }
 
-    @PreAuthorize("hasAnyRole('ANCIANO', 'SIERVO_MINISTERIAL',ASIG_SOPORTE)")
+    @PreAuthorize("hasAnyAuthority('ROLE_ANCIANO', 'ROLE_ANC', 'ROLE_SIERVO_MINISTERIAL', 'ASIG_SOPORTE')")
     @PostMapping("/puntos")
     public PuntoPredicacion agregarPunto(@RequestBody PuntoPredicacion puntoPredicacion) {
         PuntoPredicacion guardado = puntoPredicacionRepository.save(puntoPredicacion);
@@ -69,7 +69,7 @@ public class TurnoController {
         return guardado;
     }
 
-    @PreAuthorize("hasAnyRole('ANCIANO', 'SIERVO_MINISTERIAL')")
+    @PreAuthorize("hasAnyAuthority('ROLE_ANCIANO', 'ROLE_ANC', 'ROLE_SIERVO_MINISTERIAL', 'ASIG_SOPORTE')")
     @PutMapping("/puntos/{id}")
     public ResponseEntity<PuntoPredicacion> editarPunto(
             @PathVariable Long id,
