@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -114,5 +115,13 @@ public class NumeroController {
             numero.setUltUsuario(null);
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(numeroRepository.save(numero));
+    }
+    @PutMapping("/reiniciar-contesta")
+    public ResponseEntity<?> reiniciarContesta(@RequestBody List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return ResponseEntity.badRequest().body("No se enviaron IDs.");
+        }
+        int actualizados = numeroRepository.reiniciarContestaPorIds(ids);
+        return ResponseEntity.ok(Map.of("actualizados", actualizados));
     }
 }

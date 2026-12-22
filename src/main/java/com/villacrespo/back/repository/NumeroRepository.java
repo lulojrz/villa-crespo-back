@@ -1,12 +1,16 @@
 package com.villacrespo.back.repository;
 
 import com.villacrespo.back.model.Numero;
+import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
+import java.util.List;
 
 @Repository
 public interface NumeroRepository extends JpaRepository<Numero, Long> {
@@ -30,4 +34,10 @@ public interface NumeroRepository extends JpaRepository<Numero, Long> {
             @Param("ultUsuario") String ultUsuario,
             Pageable pageable
     );
+
+
+    @Modifying
+    @Transactional
+    @Query("UPDATE Numero n SET n.contesta = false WHERE n.id IN :ids")
+    int reiniciarContestaPorIds(@Param("ids") List<Long> ids);
 }
