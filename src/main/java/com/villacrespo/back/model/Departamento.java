@@ -28,10 +28,15 @@ public class Departamento {
     @Column(columnDefinition = "TEXT")
     private String historial;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "publicador_id")
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private Usuario publicador;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "edificio_id")
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private Edificio edificio;
 
     @Column(name = "publicador_id", insertable = false, updatable = false)
     private Long idPublicador;
@@ -39,8 +44,5 @@ public class Departamento {
     @Column(name = "ultima_fecha_trabajada")
     private LocalDateTime ultimaFechaTrabajada;
 
-    @ManyToOne
-    @JoinColumn(name = "edificio_id")
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    private Edificio edificio;
+
 }
