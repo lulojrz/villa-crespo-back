@@ -10,7 +10,8 @@ public record AuthResponse(
         String privilegio,
         String asignacion,
         Integer grupo,
-        Boolean habilitacionPublica
+        Boolean habilitacionPublica,
+        Boolean conductor
 ) {
     public AuthResponse(
             String token,
@@ -21,7 +22,8 @@ public record AuthResponse(
             String privilegio,
             String asignacion,
             Integer grupo,
-            Boolean habilitacionPublica) {
-        this(token, "Bearer", id, usuario, nombre, apellido, privilegio, asignacion, grupo, habilitacionPublica);
+            Boolean habilitacionPublica,
+            Boolean conductor ) {
+        this(token, "Bearer", id, usuario, nombre, apellido, privilegio, asignacion, grupo, habilitacionPublica,conductor);
     }
 }

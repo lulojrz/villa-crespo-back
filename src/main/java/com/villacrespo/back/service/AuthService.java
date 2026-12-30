@@ -46,7 +46,8 @@ public class AuthService {
                 u.getPrivilegio(),
                 u.getAsignacion(),
                 u.getGrupoServicio(),
-                u.getHabilitacionPublica()
+                u.getHabilitacionPublica(),
+                u.getConductor()
         );
     }
 
@@ -63,7 +64,8 @@ public class AuthService {
                 u.getPrivilegio(),
                 u.getAsignacion(),
                 u.getGrupoServicio(),
-                u.getHabilitacionPublica()
+                u.getHabilitacionPublica(),
+                u.getConductor()
         );
     }
 }
