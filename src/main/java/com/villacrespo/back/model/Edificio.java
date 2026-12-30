@@ -28,6 +28,6 @@ public class Edificio {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private Manzana manzana;
 
-    @OneToMany(mappedBy = "edificio", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "edificio", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Departamento> departamentos;
 }
