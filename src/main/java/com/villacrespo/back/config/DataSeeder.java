@@ -31,6 +31,7 @@ public class DataSeeder implements CommandLineRunner {
             admin.setAsignacion("soporte");
             admin.setAptoPredicacionPublica(true);
             admin.setTieneCarrito(true);
+            admin.setConductor(true);
             admin.setTieneBanner(true);
             admin.setActivo(true);
             usuarioRepository.save(admin);
