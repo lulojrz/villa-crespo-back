@@ -15,7 +15,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @RestController
@@ -177,7 +179,29 @@ public class SalidasController {
         salidaPredicacionRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }
+    @GetMapping("/mia")
+    public ResponseEntity<SalidaPredicacion> obtenerMiProximaSalida(Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return ResponseEntity.status(401).build();
+        }
 
+        Usuario user = usuarioRepository.findByUsuarioIgnoreCase(authentication.getName())
+                .orElse(null);
+        if (user == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        LocalDate hoy = LocalDate.now(ZoneId.of("America/Argentina/Buenos_Aires"));
+
+        List<SalidaPredicacion> proximas = salidaPredicacionRepository
+                .findByConductorIdAndFechaGreaterThanEqualOrderByFechaAscHoraAsc(user.getId(), hoy);
+
+        if (proximas.isEmpty()) {
+            return ResponseEntity.noContent().build(); // 204: no tiene próxima salida
+        }
+
+        return ResponseEntity.ok(proximas.get(0));
+    }
     private DisponibilidadRespuestaDTO toRespuestaDTO(Disponibilidad d) {
         Usuario u = d.getUsuario();
         String nombreCompleto = (u.getNombre() + " " + (u.getApellido() != null ? u.getApellido() : "")).trim();
