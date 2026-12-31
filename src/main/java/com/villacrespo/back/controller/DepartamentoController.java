@@ -1,5 +1,6 @@
 package com.villacrespo.back.controller;
 
+import com.villacrespo.back.dto.RevisitaDTO;
 import com.villacrespo.back.model.Departamento;
 import com.villacrespo.back.repository.DepartamentoRepository;
 import org.springframework.http.HttpStatus;
@@ -34,11 +35,11 @@ public class DepartamentoController {
     // Filtrar por publicador y estado (ej: revisitas de un hermano)
     @GetMapping("/publicador/{publicadorId}")
     @Transactional(readOnly = true)
-    public ResponseEntity<List<Departamento>> obtenerPorPublicadorYEstado(
+    public ResponseEntity<List<RevisitaDTO>> obtenerPorPublicadorYEstado(
             @PathVariable Long publicadorId,
             @RequestParam(defaultValue = "Revisita") String estado) {
         return ResponseEntity.ok(
-                departamentoRepository.findByPublicadorIdAndEstado(publicadorId, estado)
+                departamentoRepository.findRevisitasByPublicadorIdAndEstado(publicadorId, estado)
         );
     }
 
@@ -112,5 +113,14 @@ public class DepartamentoController {
         }
         departamentoRepository.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+    @GetMapping("/publicador/{publicadorId}")
+    @Transactional(readOnly = true)
+    public ResponseEntity<List<RevisitaDTO>> obtenerPorPublicadorYEstado(
+            @PathVariable Long publicadorId,
+            @RequestParam(defaultValue = "Revisita") String estado) {
+        return ResponseEntity.ok(
+                departamentoRepository.findRevisitasByPublicadorIdAndEstado(publicadorId, estado)
+        );
     }
 }
