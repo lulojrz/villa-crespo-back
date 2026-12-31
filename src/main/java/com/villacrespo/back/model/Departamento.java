@@ -38,8 +38,6 @@ public class Departamento {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private Edificio edificio;
 
-    @Column(name = "publicador_id", insertable = false, updatable = false)
-    private Long idPublicador;
 
     @Column(name = "ultima_fecha_trabajada")
     private LocalDateTime ultimaFechaTrabajada;

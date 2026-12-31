@@ -9,4 +9,5 @@ import java.util.List;
 @Repository
 public interface DepartamentoRepository extends JpaRepository<Departamento, Long> {
     List<Departamento> findByPublicadorIdAndEstado(Long publicadorId, String estado);
+
 }
