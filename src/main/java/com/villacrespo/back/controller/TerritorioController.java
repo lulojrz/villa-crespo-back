@@ -88,6 +88,14 @@ public class TerritorioController {
                 territorio.setUltimaFechaTrabajada(datos.getUltimaFechaTrabajada());
             }
 
+            // Registrar (o desasignar) hermano asignado
+            if (datos.getAsignadoA() != null && datos.getAsignadoA().getId() != null) {
+                usuarioRepository.findById(datos.getAsignadoA().getId())
+                        .ifPresent(territorio::setAsignadoA);
+            } else if (datos.getAsignadoA() == null) {
+                territorio.setAsignadoA(null);
+            }
+
             Territorio guardado = territorioRepository.save(territorio);
             return ResponseEntity.ok(guardado);
         }).orElseGet(() -> ResponseEntity.notFound().build());
@@ -149,6 +157,35 @@ public class TerritorioController {
         }).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    // 7. Asignar o desasignar un hermano a un territorio (actualización liviana)
+    @PreAuthorize("hasAnyAuthority('ROLE_ANCIANO', 'ROLE_ANC', 'ROLE_SIERVO_MINISTERIAL', 'ASIG_SOPORTE', 'ASIG_TERRITORIOS')")
+    @PatchMapping("/asignar/{id}")
+    public ResponseEntity<?> asignarTerritorio(
+            @PathVariable Long id,
+            @RequestBody Map<String, Long> body) {
+
+        Long usuarioId = body.get("usuarioId");
+
+        return territorioRepository.findById(id).map(territorio -> {
+            if (usuarioId == null) {
+                territorio.setAsignadoA(null);
+            } else {
+                var usuarioOpt = usuarioRepository.findById(usuarioId);
+                if (usuarioOpt.isEmpty()) {
+                    return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                            .body("No se encontró el usuario con id " + usuarioId);
+                }
+                territorio.setAsignadoA(usuarioOpt.get());
+            }
+
+            territorioRepository.save(territorio);
+
+            Map<String, Object> resp = new HashMap<>();
+            resp.put("id", territorio.getId());
+            resp.put("asignadoA", territorio.getAsignadoA());
+            return ResponseEntity.ok(resp);
+        }).orElseGet(() -> ResponseEntity.notFound().build());
+    }
 
 
 
