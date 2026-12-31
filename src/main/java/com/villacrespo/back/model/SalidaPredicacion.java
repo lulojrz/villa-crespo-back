@@ -39,4 +39,12 @@ public class SalidaPredicacion {
     @JoinColumn(name = "territorio_id", nullable = true)
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "manzanas", "asignaciones"})
     private Territorio territorio;
+    @ManyToOne
+    @JoinColumn(name = "territorio_2_id", nullable = true)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "manzanas", "asignaciones"})
+    private Territorio territorio2;
+    @ManyToOne
+    @JoinColumn(name = "territorio_3_id", nullable = true)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "manzanas", "asignaciones"})
+    private Territorio territorio3;
 }

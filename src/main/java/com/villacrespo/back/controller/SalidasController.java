@@ -5,8 +5,10 @@ import com.villacrespo.back.model.SalidaPredicacion;
 import com.villacrespo.back.model.Usuario;
 import com.villacrespo.back.repository.DisponibilidadRepository;
 import com.villacrespo.back.repository.SalidaPredicacionRepository;
+import com.villacrespo.back.repository.TerritorioRepository;
 import com.villacrespo.back.repository.UsuarioRepository;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -23,13 +25,17 @@ public class SalidasController {
     private final DisponibilidadRepository disponibilidadRepository;
     private final UsuarioRepository usuarioRepository;
     private final SalidaPredicacionRepository salidaPredicacionRepository;
+    private final TerritorioRepository territorioRepository;
 
     public SalidasController(
             DisponibilidadRepository disponibilidadRepository,
-            UsuarioRepository usuarioRepository, SalidaPredicacionRepository salidaPredicacionRepository) {
+            UsuarioRepository usuarioRepository,
+            SalidaPredicacionRepository salidaPredicacionRepository,
+            TerritorioRepository territorioRepository) {
         this.disponibilidadRepository = disponibilidadRepository;
         this.usuarioRepository = usuarioRepository;
         this.salidaPredicacionRepository = salidaPredicacionRepository;
+        this.territorioRepository = territorioRepository;
     }
 
     @GetMapping("/traer")
@@ -124,6 +130,52 @@ public class SalidasController {
                 .toList();
 
         return ResponseEntity.ok(respuesta);
+    }
+
+
+    // Agregar una nueva salida (soporta hasta 3 territorios opcionales)
+    @PreAuthorize("hasAnyRole('ANCIANO', 'SIERVO_MINISTERIAL')")
+    @PostMapping("/agregar")
+    public ResponseEntity<SalidaPredicacion> agregarSalida(@RequestBody SalidaPredicacion salida) {
+        if (salida.getConductor() != null && salida.getConductor().getId() != null) {
+            usuarioRepository.findById(salida.getConductor().getId())
+                    .ifPresent(salida::setConductor);
+        }
+
+        if (salida.getTerritorio() != null && salida.getTerritorio().getId() != null) {
+            territorioRepository.findById(salida.getTerritorio().getId())
+                    .ifPresent(salida::setTerritorio);
+        } else {
+            salida.setTerritorio(null);
+        }
+
+        if (salida.getTerritorio2() != null && salida.getTerritorio2().getId() != null) {
+            territorioRepository.findById(salida.getTerritorio2().getId())
+                    .ifPresent(salida::setTerritorio2);
+        } else {
+            salida.setTerritorio2(null);
+        }
+
+        if (salida.getTerritorio3() != null && salida.getTerritorio3().getId() != null) {
+            territorioRepository.findById(salida.getTerritorio3().getId())
+                    .ifPresent(salida::setTerritorio3);
+        } else {
+            salida.setTerritorio3(null);
+        }
+
+        SalidaPredicacion guardada = salidaPredicacionRepository.save(salida);
+        return ResponseEntity.status(HttpStatus.CREATED).body(guardada);
+    }
+
+    // Borrar una salida
+    @PreAuthorize("hasAnyRole('ANCIANO', 'SIERVO_MINISTERIAL')")
+    @DeleteMapping("/borrar/{id}")
+    public ResponseEntity<Void> borrarSalida(@PathVariable Long id) {
+        if (!salidaPredicacionRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        salidaPredicacionRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 
     private DisponibilidadRespuestaDTO toRespuestaDTO(Disponibilidad d) {
