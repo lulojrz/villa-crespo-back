@@ -39,4 +39,6 @@ public class Territorio {
 
     @OneToMany(mappedBy = "territorio", cascade = CascadeType.ALL)
     private List<AsignacionTerritorio> asignaciones;
+
+    private Boolean completado = false;
 }
