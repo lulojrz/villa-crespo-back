@@ -3,6 +3,7 @@ package com.villacrespo.back.controller;
 import com.villacrespo.back.dto.ManzanaResumenDTO;
 import com.villacrespo.back.model.Manzana;
 import com.villacrespo.back.repository.ManzanaRepository;
+import com.villacrespo.back.repository.UsuarioRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -10,20 +11,27 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/manzanas")
 public class ManzanaController {
 
     private final ManzanaRepository manzanaRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    public ManzanaController(ManzanaRepository manzanaRepository) {
+    public ManzanaController(ManzanaRepository manzanaRepository, UsuarioRepository usuarioRepository) {
         this.manzanaRepository = manzanaRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     // 1. Obtener manzanas de un territorio (liviano, con conteo de edificios)
@@ -78,11 +86,32 @@ public class ManzanaController {
     }
 
     // 5. Marcar manzana como completada / no completada (actualización liviana)
-    @PreAuthorize("hasAnyAuthority('ROLE_ANCIANO', 'ROLE_ANC', 'ROLE_SIERVO_MINISTERIAL', 'ASIG_SOPORTE', 'ASIG_SERVICIO', 'ASIG_TERRITORIOS')")
     @PatchMapping("/completada/{id}")
     public ResponseEntity<?> marcarCompletada(
             @PathVariable Long id,
-            @RequestBody Map<String, Boolean> body) {
+            @RequestBody Map<String, Boolean> body,
+            Authentication auth) {
+
+        if (auth == null || !auth.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        boolean tieneRol = auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(a -> Set.of(
+                        "ROLE_ANCIANO", "ROLE_ANC", "ROLE_SIERVO_MINISTERIAL",
+                        "ASIG_SOPORTE", "ASIG_SERVICIO", "ASIG_TERRITORIOS"
+                ).contains(a));
+
+        boolean esConductor = usuarioRepository.findByUsuario(auth.getName())
+                .map(u -> Boolean.TRUE.equals(u.getConductor()))
+                .orElse(false);
+
+        if (!tieneRol && !esConductor) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("No tenés permiso para marcar manzanas.");
+        }
+
         Boolean completada = body.get("completada");
         if (completada == null) {
             return ResponseEntity.badRequest().body("Falta el campo 'completada'.");
@@ -91,10 +120,17 @@ public class ManzanaController {
         return manzanaRepository.findById(id).map(manzana -> {
             manzana.setCompletada(completada);
             if (completada) {
-                manzana.setUltimaFechaTrabajada(LocalDateTime.now());
+                manzana.setUltimaFechaTrabajada(
+                        LocalDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"))
+                );
             }
             manzanaRepository.save(manzana);
-            return ResponseEntity.ok(Map.of("id", id, "completada", completada));
+
+            Map<String, Object> resp = new HashMap<>();
+            resp.put("id", id);
+            resp.put("completada", completada);
+            resp.put("ultimaFechaTrabajada", manzana.getUltimaFechaTrabajada());
+            return ResponseEntity.ok(resp);
         }).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
