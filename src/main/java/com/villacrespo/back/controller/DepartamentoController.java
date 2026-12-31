@@ -114,13 +114,5 @@ public class DepartamentoController {
         departamentoRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }
-    @GetMapping("/publicador/{publicadorId}")
-    @Transactional(readOnly = true)
-    public ResponseEntity<List<RevisitaDTO>> obtenerPorPublicadorYEstado(
-            @PathVariable Long publicadorId,
-            @RequestParam(defaultValue = "Revisita") String estado) {
-        return ResponseEntity.ok(
-                departamentoRepository.findRevisitasByPublicadorIdAndEstado(publicadorId, estado)
-        );
-    }
+
 }
